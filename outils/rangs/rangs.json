@@ -4,6 +4,12 @@
     "2": { "nom": "Fan du dimanche", "niveau": 3, "source": "sources/rang-2-fan-du-dimanche.png" },
     "3": { "nom": "Adepte du plaid", "niveau": 5, "source": "sources/rang-3-adepte-du-plaid.png" },
     "4": { "nom": "Fidèle des coussins", "niveau": 8, "source": "sources/rang-4-fidele-des-coussins.png" },
-    "5": { "nom": "As de la télécommande", "niveau": 12, "source": "sources/rang-5-as-de-la-telecommande.png" }
+    "5": { "nom": "As de la télécommande", "niveau": 12, "source": "sources/rang-5-as-de-la-telecommande.png" },
+    "6": { "nom": "Sentinelle du pop-corn", "niveau": 17, "source": "sources/rang-6-sentinelle-du-pop-corn.png" },
+    "7": { "nom": "Pro du marathon", "niveau": 25, "source": "sources/rang-7-pro-du-marathon.png" },
+    "8": { "nom": "Pilier du canapé", "niveau": 35, "source": "sources/rang-8-pilier-du-canape.png" },
+    "9": { "nom": "Institution du salon", "niveau": 50, "source": "sources/rang-9-institution-du-salon.png" },
+    "10": { "nom": "Légende du canapé", "niveau": 70, "source": "sources/rang-10-legende-du-canape.png" },
+    "11": { "nom": "Canapilou d'or", "niveau": 100, "source": "sources/rang-11-canapilou-d-or.png" }
   }
 }

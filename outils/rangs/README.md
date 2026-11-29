@@ -1,6 +1,6 @@
 # Outil des images de Tilou de rang
 
-Fabrique les images de Tilou affichées dans le Profil selon le rang (site et appli Android), à partir des images générées par l'utilisateur. Choix détaillés dans le journal du projet (décisions 108 à 114).
+Fabrique les images de Tilou affichées dans le Profil selon le rang (site et appli Android), à partir des images générées par l'utilisateur. Choix détaillés dans le journal du projet (décisions 108 à 123).
 
 Le site et l'appli n'utilisent pas ce dossier : ils lisent les images déjà fabriquées, `img/rangs/rang-N.png` pour le site et `android/app/src/main/res/drawable-nodpi/tilou_rang_N.png` pour l'appli. Ce sont les mêmes fichiers. N est le numéro du rang (`rang_numero` de la vue `ma_progression`, de 1 à 11).
 
@@ -38,12 +38,12 @@ Les commandes se lancent depuis la racine du dépôt.
    | 3 | 5 | Adepte du plaid | enroulé dans un plaid douillet (fait) |
    | 4 | 8 | Fidèle des coussins | serre un gros coussin moelleux dans ses bras, l'air câlin (fait) |
    | 5 | 12 | As de la télécommande | brandit une télécommande, l'air malin (fait) |
-   | 6 | 17 | Sentinelle du pop-corn | garde un seau de pop-corn géant |
-   | 7 | 25 | Pro du marathon | bandeau de sport et dossard |
-   | 8 | 35 | Pilier du canapé | robe de chambre et pantoufles, très à l'aise |
-   | 9 | 50 | Institution du salon | veste d'intérieur en velours, tasse de thé, air distingué |
-   | 10 | 70 | Légende du canapé | cape de héros qui flotte |
-   | 11 | 100 | Canapilou d'or | couronne et trophée d'or en forme de canapé |
+   | 6 | 17 | Sentinelle du pop-corn | « Il monte la garde, au garde-à-vous, à côté d'un seau de pop-corn géant presque aussi grand que lui. » (fait) |
+   | 7 | 25 | Pro du marathon | bandeau de sport et dossard (fait) |
+   | 8 | 35 | Pilier du canapé | « Il porte un gros casque audio autour du cou et des lunettes 3D rouge et bleu sur le nez, l'air ravi. » (fait ; la robe de chambre a été abandonnée, trop proche des rangs 2, 3 et 9) |
+   | 9 | 50 | Institution du salon | veste d'intérieur en velours, tasse de thé, air distingué (fait) |
+   | 10 | 70 | Légende du canapé | cape de héros qui flotte (fait) |
+   | 11 | 100 | Canapilou d'or | « Il porte une petite couronne d'or posée entre ses oreilles et tient contre lui un trophée d'or en forme de canapé, l'air très fier. » (fait ; une couronne au-dessus des oreilles rendrait Tilou plus petit que les autres, l'outil mettant toutes les images à la même hauteur) |
 
 2. **Découper et détourer** avec l'outil des badges :
 

@@ -126,13 +126,14 @@ export function pourcentageNiveau(p) {
   return Math.min(100, Math.max(0, Math.floor((100 * (p.points - p.points_niveau)) / etendue)));
 }
 
-// --- Tilou du rang, sur le Profil (décisions 108 à 114) ---
-// Rangs qui ont déjà leur image (img/rangs/rang-N.png, N = rang_numero de la
-// vue ma_progression, de 1 à 11). Les autres gardent Tilou au pop-corn en
-// attendant la leur (décision 113). À compléter à chaque nouvelle image
-// (marche à suivre : outils/rangs/README.md), avec la même liste dans l'appli
-// (imageRang dans android/.../ui/profil/EcranProfil.kt).
-const RANGS_AVEC_IMAGE = [1, 2, 3, 4, 5];
+// --- Tilou du rang, sur le Profil (décisions 108 à 123) ---
+// Rangs qui ont leur image (img/rangs/rang-N.png, N = rang_numero de la vue
+// ma_progression, de 1 à 11) : tous depuis la v38 (décision 123). Tilou au
+// pop-corn reste l'image de repli (numéro inconnu, progression pas encore
+// lue). Marche à suivre pour ajouter ou changer une image :
+// outils/rangs/README.md ; même liste dans l'appli (imageRang dans
+// android/.../ui/profil/EcranProfil.kt).
+const RANGS_AVEC_IMAGE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 export const IMAGE_SANS_RANG = 'img/tilou-popcorn.png';
 
 export function imageRang(numero) {

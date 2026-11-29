@@ -205,11 +205,11 @@ private fun BadgesObtenus(p: Progression, onTousLesBadges: () -> Unit) {
     }
 }
 
-// Tilou du rang, sur le Profil (décisions 108 à 114) : rangs qui ont déjà leur
-// image (rang_numero de la vue ma_progression, de 1 à 11). Les autres, et le
-// Profil tant que la progression n'est pas lue, gardent Tilou au pop-corn en
-// attendant (décision 113). À compléter à chaque nouvelle image (marche à
-// suivre : outils/rangs/README.md), avec la même liste sur le site
+// Tilou du rang, sur le Profil (décisions 108 à 123) : une image par rang
+// (rang_numero de la vue ma_progression, de 1 à 11 ; tous depuis la décision
+// 123). Tilou au pop-corn reste l'image de repli (numéro inconnu, Profil tant
+// que la progression n'est pas lue). Marche à suivre pour ajouter ou changer
+// une image : outils/rangs/README.md ; même liste sur le site
 // (RANGS_AVEC_IMAGE dans js/badges.js).
 private fun imageRang(numero: Int?): Int = when (numero) {
     1 -> R.drawable.tilou_rang_1 // Touriste du salon
@@ -217,5 +217,11 @@ private fun imageRang(numero: Int?): Int = when (numero) {
     3 -> R.drawable.tilou_rang_3 // Adepte du plaid
     4 -> R.drawable.tilou_rang_4 // Fidèle des coussins
     5 -> R.drawable.tilou_rang_5 // As de la télécommande
+    6 -> R.drawable.tilou_rang_6 // Sentinelle du pop-corn
+    7 -> R.drawable.tilou_rang_7 // Pro du marathon
+    8 -> R.drawable.tilou_rang_8 // Pilier du canapé
+    9 -> R.drawable.tilou_rang_9 // Institution du salon
+    10 -> R.drawable.tilou_rang_10 // Légende du canapé
+    11 -> R.drawable.tilou_rang_11 // Canapilou d'or
     else -> R.drawable.tilou_popcorn
 }
