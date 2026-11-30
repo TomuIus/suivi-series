@@ -1,0 +1,24 @@
+-- =====================================================================
+-- Canapilou — refaire les durées de toutes les fiches (décision 128)
+--
+-- À exécuter UNE SEULE FOIS dans l'éditeur SQL de Supabase, et
+-- seulement APRÈS :
+--   1. 20261130120000_durees_episodes.sql ;
+--   2. le déploiement de la nouvelle fonction « tmdb » (celle qui
+--      enregistre la durée de chaque épisode).
+-- Exécuté trop tôt, il ne servirait à rien : l'ancienne fonction referait
+-- les fiches sans les durées des épisodes, puis plus rien ne les
+-- redemanderait. Sans risque dans ce cas : il suffit de le réexécuter
+-- après le déploiement.
+--
+-- Effet : toutes les fiches sont marquées « durées à calculer ». À la
+-- prochaine ouverture de « Ma liste », le site (et l'appli) les fait
+-- refaire une par une par la fonction « tmdb » (même mécanisme que le
+-- 14/11/2026, décision 32). Coût : 1 appel à la fonction par série
+-- suivie, + 1 requête TMDB par tranche de 20 saisons, une seule fois.
+-- Les durées déjà connues restent utilisées en attendant.
+--
+-- Licence : AGPL-3.0 (voir le fichier LICENSE à la racine du dépôt).
+-- =====================================================================
+
+update public.series set durees_maj_le = null;

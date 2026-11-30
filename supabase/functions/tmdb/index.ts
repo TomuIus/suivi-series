@@ -13,7 +13,8 @@
 //       → { "resultats": [ { tmdbId, titre, titreOriginal, annee, affiche, resume, pays, anime } ] }
 //   { "action": "ajouter", "tmdbId": 1399 }
 //       → copie (ou met à jour) la fiche dans le catalogue, avec la durée
-//         moyenne des épisodes de chaque saison (décision 31)
+//         moyenne des épisodes de chaque saison (décision 31) et la durée
+//         de chaque épisode (table durees_episodes, décision 126)
 //       → { "id": <identifiant interne de la série>, "titre": "...", "resume": "..." }
 //   { "action": "fiche", "tmdbId": 1399 }
 //       → aperçu d'une série, SANS rien enregistrer (série pas encore ajoutée)
@@ -47,6 +48,7 @@ const SAISON_MAX = 1000 // garde-fou pour le numéro de saison demandé
 const GENRE_ANIMATION = 16 // identifiant du genre « Animation » chez TMDB
 const SAISONS_PAR_REQUETE = 20 // TMDB limite « append_to_response » à 20 éléments
 const DUREE_MAX = 600 // minutes : au-delà, durée jugée aberrante (même limite que la base)
+const LIGNES_PAR_ENVOI = 500 // durées des épisodes envoyées à la base par paquets (choix de Claude, à revoir)
 
 // Classement automatique « animé » (décision 24) : TMDB n'a pas de genre
 // « Anime » ; on retient le genre Animation ET le japonais comme langue
@@ -307,8 +309,13 @@ function dureeMoyenne(durees: unknown[]): number | null {
 // Saison sans aucune durée connue (spéciaux compris) : on prend l'estimation
 // de la série (moyenne des saisons normales, sinon durée indiquée pour la
 // série, sinon durée du dernier épisode sorti).
+// Depuis la décision 126, on garde aussi la durée de chaque épisode (mêmes
+// données, aucune requête de plus) : la base la préfère à la moyenne.
 async function lireDurees(tmdbId: number, fiche: FicheTmdb, numeros: number[]) {
   const parSaison = new Map<number, number | null>()
+  // Clé « saison-épisode » : un même épisode listé deux fois ne donne qu'une
+  // ligne (sinon l'envoi à la base échouerait).
+  const parEpisode = new Map<string, DureeEpisode>()
   const aDemander = numeros.filter((n) => n >= 0)
   for (let debut = 0; debut < aDemander.length; debut += SAISONS_PAR_REQUETE) {
     const lot = aDemander.slice(debut, debut + SAISONS_PAR_REQUETE)
@@ -316,7 +323,14 @@ async function lireDurees(tmdbId: number, fiche: FicheTmdb, numeros: number[]) {
       append_to_response: lot.map((n) => `season/${n}`).join(','),
     })) as Record<string, SaisonTmdb | undefined>
     for (const n of lot) {
-      parSaison.set(n, dureeMoyenne((donnees[`season/${n}`]?.episodes ?? []).map((e) => e.runtime)))
+      const episodes = donnees[`season/${n}`]?.episodes ?? []
+      parSaison.set(n, dureeMoyenne(episodes.map((e) => e.runtime)))
+      for (const e of episodes) {
+        const duree = dureeEpisode(e.runtime)
+        const numero = e.episode_number
+        if (duree === null || !estEntierEntre(numero, 0, ENTIER_MAX_POSTGRES)) continue
+        parEpisode.set(`${n}-${numero}`, { saison: n, episode: numero, duree })
+      }
     }
   }
   const connues = [...parSaison]
@@ -326,7 +340,53 @@ async function lireDurees(tmdbId: number, fiche: FicheTmdb, numeros: number[]) {
     ?? dureeMoyenne(fiche.episode_run_time ?? [])
     ?? dureeMoyenne([fiche.last_episode_to_air?.runtime])
   for (const [n, d] of parSaison) if (d === null) parSaison.set(n, estimation)
-  return parSaison
+  return { parSaison, episodes: [...parEpisode.values()] }
+}
+
+// Durée d'un épisode (décision 126) : une ligne de la table durees_episodes,
+// sans serie_id.
+interface DureeEpisode {
+  saison: number
+  episode: number
+  duree: number
+}
+
+// Durée d'un épisode en minutes entières si elle est valable (même règle que
+// pour les moyennes : plus de 0 et moins de 600 min), sinon null (l'épisode
+// comptera alors pour la moyenne de sa saison).
+function dureeEpisode(d: unknown): number | null {
+  if (typeof d !== 'number' || !Number.isFinite(d)) return null
+  const minutes = Math.round(d)
+  return minutes > 0 && minutes < DUREE_MAX ? minutes : null
+}
+
+// Remplace les durées des épisodes d'une série (décision 126) : on efface
+// celles qui sont enregistrées, puis on envoie les nouvelles par paquets.
+// Renvoie false en cas d'échec (sans lever d'erreur : la fiche reste
+// enregistrée, les moyennes des saisons servent en attendant).
+async function enregistrerDureesEpisodes(
+  admin: SupabaseClient,
+  serieId: number,
+  episodes: DureeEpisode[],
+): Promise<boolean> {
+  const { error: erreurSuppression } = await admin.from('durees_episodes').delete().eq('serie_id', serieId)
+  if (erreurSuppression) {
+    console.error('Échec du retrait des anciennes durées des épisodes :', erreurSuppression)
+    return false
+  }
+  for (let debut = 0; debut < episodes.length; debut += LIGNES_PAR_ENVOI) {
+    const lignes = episodes.slice(debut, debut + LIGNES_PAR_ENVOI).map((e) => ({ serie_id: serieId, ...e }))
+    // « upsert » plutôt qu'« insert » : si deux mises à jour de la même série
+    // se croisent (deux appareils), la seconde n'échoue pas sur un doublon.
+    const { error } = await admin
+      .from('durees_episodes')
+      .upsert(lignes, { onConflict: 'serie_id,saison,episode' })
+    if (error) {
+      console.error('Échec de l\'enregistrement des durées des épisodes :', error)
+      return false
+    }
+  }
+  return true
 }
 
 // Action « rechercher » : on renvoie une liste allégée, rien n'est enregistré.
@@ -358,7 +418,7 @@ async function ajouter(admin: SupabaseClient, tmdbId: number) {
   // Durées des épisodes : un échec (TMDB saturé…) ne doit pas empêcher
   // l'ajout de la série. On n'enregistre alors pas de durées (les anciennes
   // sont gardées) et durees_maj_le reste inchangé : le site redemandera.
-  let durees: Map<number, number | null> | null = null
+  let durees: Awaited<ReturnType<typeof lireDurees>> | null = null
   try {
     durees = await lireDurees(tmdbId, fiche, versSaisons(fiche).map((s) => s.numero))
   } catch (erreur) {
@@ -384,7 +444,7 @@ async function ajouter(admin: SupabaseClient, tmdbId: number) {
   const saisons = versSaisons(fiche).map((s) => ({
     serie_id: serie.id,
     ...s,
-    ...(durees ? { duree_moyenne: durees.get(s.numero) ?? null } : {}),
+    ...(durees ? { duree_moyenne: durees.parSaison.get(s.numero) ?? null } : {}),
   }))
   if (saisons.length > 0) {
     const { error } = await admin.from('saisons').upsert(saisons, { onConflict: 'serie_id,numero' })
@@ -404,6 +464,16 @@ async function ajouter(admin: SupabaseClient, tmdbId: number) {
   if (erreurSuppression) {
     // Pas bloquant : la fiche est enregistrée, seul le ménage a échoué.
     console.error('Échec du retrait des anciennes saisons :', erreurSuppression)
+  }
+
+  // Durée de chaque épisode (décision 126), seulement si les durées ont pu
+  // être lues. En cas d'échec, pas bloquant non plus : on remet
+  // durees_maj_le à vide pour que le site redemande la mise à jour à sa
+  // prochaine visite (sinon elle n'aurait lieu qu'à la prochaine ouverture
+  // de la fiche après 24 h, ou dans 5 mois).
+  if (durees && !(await enregistrerDureesEpisodes(admin, serie.id, durees.episodes))) {
+    const { error } = await admin.from('series').update({ durees_maj_le: null }).eq('id', serie.id)
+    if (error) console.error('Échec de la remise à vide de durees_maj_le :', error)
   }
 
   return { id: serie.id, titre: serie.titre, resume: fiche.overview || null }
