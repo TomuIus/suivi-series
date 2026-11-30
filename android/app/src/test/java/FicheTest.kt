@@ -27,6 +27,8 @@ import io.github.tomuius.canapilou.ui.fiche.perteEpisodes
 import io.github.tomuius.canapilou.ui.fiche.saisonInitiale
 import io.github.tomuius.canapilou.ui.fiche.statutCalcule
 import io.github.tomuius.canapilou.ui.fiche.texteDate
+import io.github.tomuius.canapilou.ui.fiche.texteDetailsEpisode
+import io.github.tomuius.canapilou.ui.fiche.texteDuree
 import io.github.tomuius.canapilou.ui.fiche.texteEpisodesCoches
 import io.github.tomuius.canapilou.ui.fiche.texteInvite
 import io.github.tomuius.canapilou.ui.fiche.texteRemisCommeAvant
@@ -213,6 +215,25 @@ class FicheTest {
         assertEquals("", texteDate(null, aVenir = false))
         assertEquals("", texteDate("", aVenir = true))
         assertEquals("", texteDate("pas une date", aVenir = false))
+    }
+
+    // Durée d'un épisode (décision 129) : mêmes résultats que texteDuree
+    // dans js/fiche.js (vérifiés sous Node le 30/11/2026).
+    @Test
+    fun dureeEpisode() {
+        val attendues = listOf(
+            1 to "1 min", 7 to "7 min", 24 to "24 min", 59 to "59 min", 60 to "1 h", 65 to "1 h 05",
+            90 to "1 h 30", 119 to "1 h 59", 120 to "2 h", 599 to "9 h 59",
+        )
+        for ((minutes, texte) in attendues) assertEquals(texte, texteDuree(minutes))
+        assertEquals("", texteDuree(null))
+        assertEquals("", texteDuree(0))
+        assertEquals("", texteDuree(-5))
+        assertEquals("29 sept. 2023 · 24 min", texteDetailsEpisode("29 sept. 2023", "24 min"))
+        assertEquals("à venir · 29 sept. 2023 · 1 h", texteDetailsEpisode("à venir · 29 sept. 2023", "1 h"))
+        assertEquals("29 sept. 2023", texteDetailsEpisode("29 sept. 2023", ""))
+        assertEquals("24 min", texteDetailsEpisode("", "24 min"))
+        assertEquals("", texteDetailsEpisode("", ""))
     }
 
     @Test

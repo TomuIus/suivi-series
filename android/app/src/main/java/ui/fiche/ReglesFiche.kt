@@ -159,6 +159,26 @@ fun texteDate(date: String?, aVenir: Boolean): String {
     return if (aVenir) "à venir · $texte" else texte
 }
 
+/**
+ * Durée d'un épisode (décision 129) : « 24 min », « 1 h », « 1 h 05 », ou ""
+ * si TMDB ne la donne pas. Même règle que texteDuree dans js/fiche.js : à
+ * modifier aux deux endroits.
+ */
+fun texteDuree(minutes: Int?): String {
+    if (minutes == null || minutes <= 0) return ""
+    if (minutes < 60) return "$minutes min"
+    val reste = minutes % 60
+    return if (reste == 0) "${minutes / 60} h" else "${minutes / 60} h ${reste.toString().padStart(2, '0')}"
+}
+
+/**
+ * Ligne sous le titre d'un épisode (décision 129) : date et durée séparées
+ * par « · » (« 29 sept. 2023 · 24 min ») ; l'une ou l'autre peut manquer.
+ * Même règle que detailsEpisode dans js/fiche.js.
+ */
+fun texteDetailsEpisode(date: String, duree: String): String =
+    listOf(date, duree).filter { it.isNotEmpty() }.joinToString(" · ")
+
 /** Question de la barre du bas après avoir coché un épisode. */
 fun texteInvite(nombre: Int): String =
     if (nombre == 1) "Cocher aussi l'épisode précédent non vu ?"

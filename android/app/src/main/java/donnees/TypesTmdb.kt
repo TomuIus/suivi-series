@@ -11,6 +11,7 @@ data class EpisodeTmdb(
     val numero: Int,
     val titre: String? = null, // null quand TMDB n'a pas de titre
     val date: String? = null,  // date de sortie, « 2023-09-29 », ou null
+    val duree: Int? = null,    // durée en minutes (1 à 599), ou null (décision 129 ; absente avant)
 )
 
 /** Réponse de l'action « ajouter » : la série copiée (ou remise à jour) dans le catalogue. */

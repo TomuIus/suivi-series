@@ -54,12 +54,12 @@
     })();
   </script>
   <!--
-    NUMÉRO DE VERSION DU SITE : « ?v=38 » ci-dessous et dans la carte des imports.
+    NUMÉRO DE VERSION DU SITE : « ?v=39 » ci-dessous et dans la carte des imports.
     À augmenter à chaque modification d'un fichier .js ou .css : l'adresse
     change, donc le navigateur ne peut pas réutiliser une ancienne copie gardée
     en mémoire (sinon il risque de mélanger ancienne et nouvelle version).
   -->
-  <link rel="stylesheet" href="css/style.css?v=38">
+  <link rel="stylesheet" href="css/style.css?v=39">
 
   <!--
     Filet de sécurité : si l'application ne démarre pas (fichier introuvable,
@@ -96,14 +96,14 @@
     "imports": {
       "vue": "https://cdn.jsdelivr.net/npm/vue@3.5.45/dist/vue.esm-browser.prod.js",
       "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm",
-      "./js/app.js": "./js/app.js?v=38",
-      "./js/badges.js": "./js/badges.js?v=38",
-      "./js/base.js": "./js/base.js?v=38",
-      "./js/config.js": "./js/config.js?v=38",
-      "./js/fiche.js": "./js/fiche.js?v=38",
-      "./js/import.js": "./js/import.js?v=38",
-      "./js/recherche.js": "./js/recherche.js?v=38",
-      "./js/tmdb.js": "./js/tmdb.js?v=38"
+      "./js/app.js": "./js/app.js?v=39",
+      "./js/badges.js": "./js/badges.js?v=39",
+      "./js/base.js": "./js/base.js?v=39",
+      "./js/config.js": "./js/config.js?v=39",
+      "./js/fiche.js": "./js/fiche.js?v=39",
+      "./js/import.js": "./js/import.js?v=39",
+      "./js/recherche.js": "./js/recherche.js?v=39",
+      "./js/tmdb.js": "./js/tmdb.js?v=39"
     }
   }
   </script>
@@ -363,7 +363,7 @@
                       <span class="numero-episode">{{ e }}</span>
                       <span class="texte-episode">
                         <span class="titre-episode">{{ titreEpisode(saison.numero, e) }}</span>
-                        <span v-if="dateEpisode(saison.numero, e)" class="date-episode">{{ dateEpisode(saison.numero, e) }}</span>
+                        <span v-if="detailsEpisode(saison.numero, e)" class="date-episode">{{ detailsEpisode(saison.numero, e) }}</span>
                       </span>
                     </button>
                   </li>

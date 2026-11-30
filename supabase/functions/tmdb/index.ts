@@ -20,8 +20,8 @@
 //       → aperçu d'une série, SANS rien enregistrer (série pas encore ajoutée)
 //       → { "serie": { tmdb_id, titre, ..., resume }, "saisons": [ { numero, nb_episodes } ] }
 //   { "action": "saison", "tmdbId": 1399, "saison": 2 }
-//       → titres et dates des épisodes d'une saison (rien n'est enregistré)
-//       → { "episodes": [ { numero, titre, date } ] }
+//       → titres, dates et durées des épisodes d'une saison (rien n'est enregistré)
+//       → { "episodes": [ { numero, titre, date, duree } ] } (duree : minutes, ou null)
 // En cas de problème : un code HTTP d'erreur et { "erreur": "message en français" }.
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.119.0'
@@ -488,8 +488,9 @@ async function apercu(tmdbId: number) {
   return { serie: { ...serie, resume: fiche.overview || null }, saisons: versSaisons(fiche) }
 }
 
-// Action « saison » : titres et dates de sortie des épisodes d'une saison
-// (décision 12 : ces détails sont demandés à TMDB au moment de la consultation).
+// Action « saison » : titres, dates de sortie et durées des épisodes d'une
+// saison (décision 12 : ces détails sont demandés à TMDB au moment de la
+// consultation ; durée ajoutée par la décision 129, pour l'afficher).
 async function episodesSaison(tmdbId: number, saison: number) {
   const donnees = (await appelerTmdb(`/tv/${tmdbId}/season/${saison}`, {}, 'Saison introuvable sur TMDB.')) as SaisonTmdb
   const episodes = (donnees.episodes ?? [])
@@ -498,6 +499,7 @@ async function episodesSaison(tmdbId: number, saison: number) {
       numero: e.episode_number as number,
       titre: e.name || null,
       date: e.air_date || null, // « 2023-09-29 »
+      duree: dureeEpisode(e.runtime), // minutes (1 à 599), ou null si TMDB ne la donne pas
     }))
   return { episodes }
 }

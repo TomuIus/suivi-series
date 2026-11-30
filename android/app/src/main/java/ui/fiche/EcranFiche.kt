@@ -319,7 +319,10 @@ private fun ContenuFiche(
                 LigneEpisode(
                     numero = numero,
                     titre = titreEpisodeAffiche(infos?.titre, titresSaison is TitresSaison.Chargement, numero),
-                    date = texteDate(infos?.date, aVenir = etatEp == EtatEpisode.A_VENIR),
+                    details = texteDetailsEpisode(
+                        texteDate(infos?.date, aVenir = etatEp == EtatEpisode.A_VENIR),
+                        texteDuree(infos?.duree),
+                    ),
                     etat = etatEp,
                     cochable = suivie,
                     onBasculer = { onBasculer(saison.numero, numero) },
@@ -595,14 +598,15 @@ private fun TitreSaison(saison: Saison, compte: String, ouverte: Boolean, onBasc
     }
 }
 
-// Un épisode : case, numéro, titre et date. Toute la ligne se touche (grande
-// zone d'appui) ; les lecteurs d'écran l'annoncent comme une case à cocher.
+// Un épisode : case, numéro, titre, puis date et durée (décision 129). Toute
+// la ligne se touche (grande zone d'appui) ; les lecteurs d'écran l'annoncent
+// comme une case à cocher.
 // Pas encore sorti : contour en pointillé, pas cochable.
 @Composable
 private fun LigneEpisode(
     numero: Int,
     titre: String,
-    date: String,
+    details: String, // « 29 sept. 2023 · 24 min », ou "" (voir texteDetailsEpisode)
     etat: EtatEpisode,
     cochable: Boolean, // faux dans un aperçu : ni case ni appui
     onBasculer: () -> Unit,
@@ -648,8 +652,8 @@ private fun LigneEpisode(
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(titre, color = if (etat == EtatEpisode.NON_VU) couleurs.onSurface else couleurs.onSurfaceVariant)
-            if (date.isNotEmpty()) {
-                Text(date, style = MaterialTheme.typography.bodySmall, color = couleurs.onSurfaceVariant)
+            if (details.isNotEmpty()) {
+                Text(details, style = MaterialTheme.typography.bodySmall, color = couleurs.onSurfaceVariant)
             }
         }
     }

@@ -39,6 +39,17 @@ const cleSaison = (tmdbId, saison) => `${tmdbId}-${saison}`;
 // Dates en français : « 29 sept. 2023 ».
 const formatDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
+// Durée d'un épisode (décision 129) : « 24 min », « 1 h », « 1 h 05 », ou ''
+// si TMDB ne la donne pas. Même règle que texteDuree dans l'appli
+// (ReglesFiche.kt) : à modifier aux deux endroits.
+export function texteDuree(minutes) {
+  if (!Number.isInteger(minutes) || minutes <= 0) return '';
+  if (minutes < 60) return `${minutes} min`;
+  const heures = Math.floor(minutes / 60);
+  const reste = minutes % 60;
+  return reste === 0 ? `${heures} h` : `${heures} h ${String(reste).padStart(2, '0')}`;
+}
+
 /**
  * @param erreur        la variable d'erreur de l'application (affichée en haut)
  * @param apresRetrait  appelée avec le titre quand la série a été retirée de la liste
@@ -225,6 +236,14 @@ export function utiliserFiche({ erreur, apresRetrait, apresAjout, afficherAnnula
     if (!date) return '';
     const texte = formatDate.format(new Date(`${date}T00:00:00`));
     return etatEpisode(saison, episode) === 'a-venir' ? `à venir · ${texte}` : texte;
+  }
+
+  // Ligne sous le titre d'un épisode (décision 129) : date et durée séparées
+  // par « · » (« 29 sept. 2023 · 24 min ») ; l'une ou l'autre peut manquer.
+  function detailsEpisode(saison, episode) {
+    return [dateEpisode(saison, episode), texteDuree(infosEpisode(saison, episode)?.duree)]
+      .filter(Boolean)
+      .join(' · ');
   }
 
   // --- Épisodes ---
@@ -455,7 +474,7 @@ export function utiliserFiche({ erreur, apresRetrait, apresAjout, afficherAnnula
   return {
     fiche, ficheChargee, invite, confirmationRetrait, statutEnCours, categorieEnCours, ajoutEnCours,
     statutCalcule, categorieCalculee, estAnimeFiche, titreProchain,
-    ouvrirFiche, fermerFiche, chargerTitres, titreEpisode, dateEpisode,
+    ouvrirFiche, fermerFiche, chargerTitres, titreEpisode, dateEpisode, detailsEpisode,
     etatEpisode, nbVusSaison, basculer,
     cocherPrecedents, refuserInvite, ajouterALaListe, modifierStatut, modifierCategorie,
     demanderRetrait, annulerRetrait, confirmerRetrait,
